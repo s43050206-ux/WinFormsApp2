@@ -1,39 +1,50 @@
 namespace WinFormsApp2
 {
-    public partial class Form1 : Form
+    public partial class btnCaIc : Form
     {
-        public Form1()
+        public btnCaIc()
         {
             InitializeComponent();
         }
-
-        private void Form1_Load(object sender, EventArgs e)
+        private void btnCalc_Click(object sender, EventArgs e)
         {
-            string[] stu = new string[] { "A001", "A002", "A003", "A004" , "A005" ,"A006"};  //存放學生學號
-            string[] sub = new string[] { "計概", "程設", "專題" , "語文"};  //存放科目名稱
-            int[,] score = new int[,] { {82, 84, 90, 90},{85, 92, 87, 90},{80, 73, 82, 90},{62, 68, 84, 90},{90, 89, 60, 40},{91, 82, 67, 49} };
-            int[] sum = new int[6] { 0, 0, 0, 0 ,0 ,0};
-            double[]a = new double[6] { 0, 0, 0, 0, 0, 0 };
-            for (int y = 0; y <= score.GetUpperBound(0); y++)
+            int price = int.Parse(txtPrice.Text);
+            int paid = int.Parse(txtPaid.Text);
+            bool isPriceOk = int.TryParse(txtPrice.Text, out price);
+            bool isPaidOk = int.TryParse(txtPaid.Text, out paid);
+            lstDetail.Items.Clear();
+
+            if (!isPriceOk || !isPaidOk)
             {
-                for (int x = 0; x <= score.GetUpperBound(1); x++)
-                    sum[y] += score[y, x];
-                a[y] =(double)sum[y] / sub.Length;
+                lblChange.Text = "請輸入數字";
+                return;
             }
-            
-            string msg = "學號\t";
-            foreach (string s in sub)
-                msg += s + "\t";
-                msg += "總分\t平均\n";
-            for (int y = 0; y <= stu.GetUpperBound(0); y++)
+
+            int change = paid - price;
+            lstDetail.Items.Clear();
+            if (change >= 0)
             {
-                msg += stu[y] + "\t";
-                for (int x = 0; x <= sub.GetUpperBound(0); x++)
-                    msg += $"{score[y, x]}\t";
-                msg += $"{sum[y]}\t{a[y]:F1}\n";
+                lblChange.Text = "應找：" + change + " 元";
+                int[] units = { 1000, 500, 100, 50, 10, 5, 1 };
+                int remain = change;
+                for (int i = 0; i < units.Length; i++)
+                {
+                    int count = remain / units[i];
+                    remain = remain % units[i];
+                    if (count > 0)
+                    {
+                        lstDetail.Items.Add(units[i] + " 元 × " + count);
+                    }
+                }
             }
-            MessageBox.Show(msg, "成績表");
-            Application.Exit();
+            else
+            {
+                lblChange.Text = "金額不足";
+            }
+        }
+        private void lblChange_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
